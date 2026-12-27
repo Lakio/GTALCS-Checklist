@@ -51,6 +51,7 @@ class MainWindow(QMainWindow):
 
         self.source = SourceController(game_data, self.extra_save, self)
         self.source.worker.live.connect(self.on_live)
+        self.source.worker.pos.connect(self.on_pos)
         self.source.worker.saves.connect(self.on_saves)
         self.source.worker.status.connect(self.on_status)
         self.source.worker.diag.connect(lambda d: setattr(self, "emu_diag", d))
@@ -282,6 +283,16 @@ class MainWindow(QMainWindow):
             self.ed_pos.setReadOnly(False)
             self.ed_pos.setClearButtonEnabled(True)
         self.refresh()
+
+    def on_pos(self, pos):
+        """Position en direct, entre deux relectures complètes : seulement la carte et le champ."""
+        if not self.live_pos or pos == self.my_pos:
+            return
+        self.my_pos = pos
+        self.ed_pos.blockSignals(True)
+        self.ed_pos.setText(f"{pos[0]:.0f} {pos[1]:.0f}")
+        self.ed_pos.blockSignals(False)
+        self.map.set_player(pos)
 
     def _pos_here(self) -> tuple[float, float] | None:
         if self.my_pos:

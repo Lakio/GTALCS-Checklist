@@ -8,11 +8,13 @@ from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot
 from . import gamefiles, memory, savedata
 
 POLL_MS = 1000
+POS_MS = 250             # la position seule est relue 4 fois par seconde
 SAVES_EVERY = 5          # relire la liste des sauvegardes toutes les 5 secondes
 
 
 class SourceWorker(QObject):
     live = Signal(object)             # State de la partie en cours, ou None
+    pos = Signal(object)              # position de Toni (x, y), en direct
     saves = Signal(object)            # liste de (chemin, State ou message d'erreur)
     status = Signal(str, str)         # niveau ("ok", "warn", "off"), message
     diag = Signal(object)
@@ -33,7 +35,20 @@ class SourceWorker(QObject):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.tick)
         self._timer.start(POLL_MS)
+        self._pos_timer = QTimer(self)
+        self._pos_timer.timeout.connect(self.tick_pos)
+        self._pos_timer.start(POS_MS)
         self.tick()
+
+    @Slot()
+    def tick_pos(self):
+        if self._mem and self._mem.scm is not None:
+            try:
+                p = self._mem.position()
+            except Exception:                          # ne jamais tuer le thread
+                return
+            if p:
+                self.pos.emit(p)
 
     @Slot()
     def rescan(self):

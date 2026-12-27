@@ -5,8 +5,9 @@ charge MAIN.SCM tel quel ; les variables globales du script commencent 8 octets 
 repère le script en cherchant, dans la RAM, les octets qui suivent l'espace des variables
 (ils ne changent jamais), puis on relit les variables à chaque tour.
 
-Dans la zone fixe du programme du jeu (SLES_541.35) : l'argent à 0x4090FC (suivi de l'argent
-affiché) et la position de Toni (x, y, z en réels) à 0x60C130.
+Dans la zone fixe du programme du jeu (SLES_541.35), la fiche du joueur : à 0x409040 le
+pointeur vers Toni (sa position x, y, z est à +0x30, comme dans GTA III) et à 0x4090FC
+l'argent (suivi de l'argent affiché).
 """
 
 import math
@@ -21,8 +22,9 @@ PROCESS_NAMES = ("pcsx2-qt.exe", "pcsx2.exe", "pcsx2x64.exe", "pcsx2-avx2.exe")
 PROCESS_VM_READ = 0x0010
 PROCESS_QUERY_INFORMATION = 0x0400
 EE_SIZE = 32 * 1024 * 1024
+PLAYER_AT = 0x409040
 MONEY_AT = 0x4090FC
-POS_AT = 0x60C130
+POS_IN_PED = 0x30
 
 
 class GameNotRunning(Exception):
@@ -179,14 +181,27 @@ class EmulatorMemory:
                 return None
             vars_ = self.read(self.scm + 8, self.var_size)
             money = struct.unpack("<i", self.read(MONEY_AT, 4))[0]
-            x, y, z = struct.unpack("<3f", self.read(POS_AT, 12))
         except OSError:
             self.ee = self.scm = None
             return None
         st = savedata.State(source="live", label="partie en cours (PCSX2)", vars=vars_)
         if 0 <= money < 1_000_000_000:
             st.money = money
+        st.pos = self.position()
+        return st
+
+    def position(self) -> tuple[float, float] | None:
+        """Position de Toni (x, y), lue seule (assez rapide pour être lue souvent)."""
+        if self.ee is None or self.scm is None:
+            return None
+        try:
+            ped = struct.unpack("<I", self.read(PLAYER_AT, 4))[0]
+            if not 0x100000 <= ped < EE_SIZE:
+                return None
+            x, y, z = struct.unpack("<3f", self.read(ped + POS_IN_PED, 12))
+        except OSError:
+            return None
         if all(math.isfinite(v) for v in (x, y, z)) and abs(x) < 2500 and abs(y) < 2500 \
                 and (x, y) != (0.0, 0.0):
-            st.pos = (x, y)
-        return st
+            return (x, y)
+        return None
