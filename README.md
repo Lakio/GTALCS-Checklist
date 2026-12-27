@@ -21,7 +21,7 @@ Les missions, les paquets, les saccages, les sauts et leurs positions sont lus d
 
 ## Lecture du jeu
 
-- **Partie en cours** : quand LCS tourne dans PCSX2, l'appli lit la progression dans la mémoire de l'émulateur. Elle lit seulement, elle n'écrit jamais dans le jeu.
+- **Partie en cours** : quand LCS tourne dans PCSX2, l'appli lit la progression, l'argent et ta position dans la mémoire de l'émulateur. Elle lit seulement, elle n'écrit jamais dans le jeu.
 - **Sauvegardes** : sinon, elle lit les sauvegardes des cartes mémoire de PCSX2 de type **dossier** (dans `Documents\PCSX2\memcards`). La plus récente est lue par défaut ; **Fichier → Sauvegarde lue** permet d'en choisir une autre, et **Fichier → Ouvrir un fichier de sauvegarde** d'en lire une rangée ailleurs.
 
 Les cartes mémoire de type « fichier » (`Mcd001.ps2`) ne sont pas lues : dans PCSX2, crée une carte de type dossier pour LCS (**Paramètres → Cartes mémoire → Créer**).
@@ -30,7 +30,7 @@ Les cartes mémoire de type « fichier » (`Mcd001.ps2`) ne sont pas lues : dans
 
 Liberty City de LCS a le même plan que celle de GTA III. Si GTA III (PC) est installé, ou si la checklist de GTA III a déjà fabriqué sa carte, l'appli s'en sert comme fond. Sinon, la carte reste un fond uni quadrillé, et les points restent à leur place. **Fichier → Fond de carte** permet d'en choisir un autre (image carrée qui couvre le monde de -2000 à 2000).
 
-La carte place les paquets, les saccages, le départ des sauts uniques et le garage de Love Media, et indique les trois choses à faire les plus proches de toi. Ta position est celle de la sauvegarde, ou celle que tu tapes dans **Ma position**.
+La carte place les paquets, les saccages, le départ des sauts uniques et le garage de Love Media, et indique les trois choses à faire les plus proches de toi. Quand PCSX2 est lancé, ta position est suivie en direct ; coche **Suivre ma position** pour que la carte te suive. Sans PCSX2, c'est l'endroit de la sauvegarde qui sert, ou les coordonnées que tu tapes dans **Ma position**.
 
 Un clic sur un élément de la liste le montre sur la carte. Une coche manuelle remplace la détection automatique ; clic droit pour revenir à la détection.
 

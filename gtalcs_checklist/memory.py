@@ -4,7 +4,12 @@ PCSX2 exporte le symbole EEmem : un pointeur vers les 32 Mo de RAM de la console
 charge MAIN.SCM tel quel ; les variables globales du script commencent 8 octets après. On
 repère le script en cherchant, dans la RAM, les octets qui suivent l'espace des variables
 (ils ne changent jamais), puis on relit les variables à chaque tour.
+
+Dans la zone fixe du programme du jeu (SLES_541.35) : l'argent à 0x4090FC (suivi de l'argent
+affiché) et la position de Toni (x, y, z en réels) à 0x60C130.
 """
+
+import math
 
 import ctypes
 import ctypes.wintypes as wt
@@ -16,6 +21,8 @@ PROCESS_NAMES = ("pcsx2-qt.exe", "pcsx2.exe", "pcsx2x64.exe", "pcsx2-avx2.exe")
 PROCESS_VM_READ = 0x0010
 PROCESS_QUERY_INFORMATION = 0x0400
 EE_SIZE = 32 * 1024 * 1024
+MONEY_AT = 0x4090FC
+POS_AT = 0x60C130
 
 
 class GameNotRunning(Exception):
@@ -171,7 +178,15 @@ class EmulatorMemory:
                 self.scm = None
                 return None
             vars_ = self.read(self.scm + 8, self.var_size)
+            money = struct.unpack("<i", self.read(MONEY_AT, 4))[0]
+            x, y, z = struct.unpack("<3f", self.read(POS_AT, 12))
         except OSError:
             self.ee = self.scm = None
             return None
-        return savedata.State(source="live", label="partie en cours (PCSX2)", vars=vars_)
+        st = savedata.State(source="live", label="partie en cours (PCSX2)", vars=vars_)
+        if 0 <= money < 1_000_000_000:
+            st.money = money
+        if all(math.isfinite(v) for v in (x, y, z)) and abs(x) < 2500 and abs(y) < 2500 \
+                and (x, y) != (0.0, 0.0):
+            st.pos = (x, y)
+        return st
